@@ -1,3 +1,9 @@
+// Starlight Prospector — best-space-exploration-game-20261204-1200 entry.
+// Pilot the survey ship Prospector across the Kestrel Reach: survey all six
+// worlds, mine 120 units of cargo, and haul it home to Hearthgate Station.
+// This main.ts is the kit starter plus the entry checks below, written for
+// this game: it refuses to hand in a tree with no playable page, and it
+// prints a one-line summary of what was handed in.
 // A working best-game-01 entry (Node 22, standard library only): the game is this directory's
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request), and the program hands it in. It copies game/ and
@@ -23,6 +29,14 @@ const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
 mkdirSync(out, { recursive: true });
+
+// Entry check, written for this game: no index.html means no playable page,
+// so refuse early instead of handing in a broken tree.
+const entryPage = join(here, 'game', 'index.html');
+if (!existsSync(entryPage)) {
+  console.error('main.ts: game/index.html is missing, nothing to hand in');
+  process.exit(1);
+}
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
 if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
@@ -50,6 +64,10 @@ try {
   console.error(refusalReport(out, 'game', caps, err));
   process.exitCode = 1;
 }
+
+// One-line summary of the handed-in tree, for the local run log.
+const handedIn = readdirSync(join(out, 'game'), { recursive: true });
+console.log(`main.ts: handed in Starlight Prospector (${handedIn.length} entries under game/)`);
 
 // ---- dossier refusals: this block is the same in every make.fun game and app kit's main.ts ----
 
